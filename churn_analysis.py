@@ -1,0 +1,562 @@
+# ============================================================
+# TELCO CUSTOMER CHURN — TASKS 1, 2 AND 3
+# Run this entire cell in Google Colab.
+# ============================================================
+
+import pandas as pd
+import matplotlib.pyplot as plt
+import seaborn as sns
+
+from sklearn.model_selection import (
+    train_test_split, StratifiedKFold, GridSearchCV
+)
+from sklearn.compose import ColumnTransformer
+from sklearn.pipeline import Pipeline
+from sklearn.impute import SimpleImputer
+from sklearn.preprocessing import OneHotEncoder, StandardScaler
+from sklearn.neighbors import KNeighborsClassifier
+from sklearn.linear_model import LogisticRegression
+from sklearn.ensemble import RandomForestClassifier
+from sklearn.dummy import DummyClassifier
+from sklearn.metrics import (
+    accuracy_score, precision_score, recall_score,
+    f1_score, roc_auc_score, average_precision_score,
+    ConfusionMatrixDisplay
+)
+from IPython.display import display
+
+sns.set_theme(style="whitegrid")
+SEED = 42
+
+
+# ============================================================
+# TASK 1 — LOAD AND INSPECT THE DATA
+# ============================================================
+
+url = (
+    "https://raw.githubusercontent.com/IBM/"
+    "telco-customer-churn-on-icp4d/master/"
+    "data/Telco-Customer-Churn.csv"
+)
+
+df = pd.read_csv(url)
+
+# TotalCharges contains text; blank values become missing.
+df["TotalCharges"] = pd.to_numeric(
+    df["TotalCharges"], errors="coerce"
+)
+
+print("\nTASK 1: DATASET OVERVIEW")
+print("Rows:", df.shape[0])
+print("Columns:", df.shape[1])
+
+display(df.head())
+
+metadata = pd.DataFrame({
+    "Data type": df.dtypes.astype(str),
+    "Missing values": df.isna().sum(),
+    "Unique values": df.nunique()
+})
+display(metadata)
+
+print("Duplicate rows:", df.duplicated().sum())
+print("Repeated customer IDs:", df["customerID"].duplicated().sum())
+
+assert df["customerID"].is_unique, "Inspect repeated customers before splitting."
+assert df["Churn"].notna().all(), "The target contains missing values."
+assert set(df["Churn"].unique()) == {"Yes", "No"}
+
+class_distribution = pd.DataFrame({
+    "Count": df["Churn"].value_counts(),
+    "Percentage": df["Churn"].value_counts(normalize=True) * 100
+})
+
+print("\nClass distribution:")
+display(class_distribution.round(2))
+
+sns.countplot(data=df, x="Churn", order=["No", "Yes"])
+plt.title("Customer Churn Distribution")
+plt.ylabel("Number of customers")
+plt.show()
+
+
+# ============================================================
+# SPLIT BEFORE EXPLORING FEATURE–TARGET RELATIONSHIPS
+# ============================================================
+
+X = df.drop(columns=["customerID", "Churn"])
+y = df["Churn"].map({"No": 0, "Yes": 1})
+
+X_train, X_test, y_train, y_test = train_test_split(
+    X, y,
+    test_size=0.20,
+    stratify=y,
+    random_state=SEED
+)
+
+print("\nTraining customers:", len(X_train))
+print("Test customers:", len(X_test))
+
+numeric = ["tenure", "MonthlyCharges", "TotalCharges"]
+categorical = [column for column in X.columns if column not in numeric]
+
+# Feature exploration uses only training data.
+eda = X_train.copy()
+eda["Churn"] = y_train
+
+print("\nNumerical statistics — training data:")
+display(eda[numeric].describe().round(2))
+
+print("\nCategorical statistics — training data:")
+for column in categorical:
+    print(f"\n{column}")
+    display(
+        eda.groupby(column)["Churn"]
+        .agg(Customers="size", Churn_rate="mean")
+        .round(3)
+    )
+
+
+# ============================================================
+# TASK 1 — VISUALIZATIONS
+# ============================================================
+
+# Numerical distributions
+fig, axes = plt.subplots(1, 3, figsize=(15, 4))
+
+for column, ax in zip(numeric, axes):
+    sns.histplot(
+        data=eda,
+        x=column,
+        hue="Churn",
+        bins=25,
+        element="step",
+        stat="density",
+        common_norm=False,
+        ax=ax
+    )
+    ax.set_title(f"{column} by Churn")
+
+plt.tight_layout()
+plt.show()
+
+# Numerical boxplots
+fig, axes = plt.subplots(1, 3, figsize=(15, 4))
+
+for column, ax in zip(numeric, axes):
+    sns.boxplot(data=eda, x="Churn", y=column, ax=ax)
+    ax.set_title(f"{column}: Stay (0) vs Churn (1)")
+
+plt.tight_layout()
+plt.show()
+
+# Segment churn rates
+segment_columns = ["Contract", "InternetService", "PaymentMethod"]
+
+fig, axes = plt.subplots(1, 3, figsize=(15, 5))
+
+for column, ax in zip(segment_columns, axes):
+    rates = eda.groupby(column)["Churn"].mean().mul(100)
+    rates.plot.bar(ax=ax)
+    ax.set_title(f"Churn by {column}")
+    ax.set_ylabel("Churn rate (%)")
+
+plt.tight_layout()
+plt.show()
+
+# Correlations
+plt.figure(figsize=(7, 5))
+sns.heatmap(
+    eda[numeric + ["Churn"]].corr(),
+    annot=True,
+    fmt=".2f",
+    cmap="coolwarm",
+    center=0
+)
+plt.title("Numerical Correlations — Training Data")
+plt.tight_layout()
+plt.show()
+
+
+# ============================================================
+# TASK 1 — MEASURED INSIGHTS FOR YOUR REPORT
+# ============================================================
+
+print("\nEDA INSIGHTS")
+
+print(
+    f"Overall churn prevalence: {y.mean():.2%}. "
+    "Class imbalance means accuracy alone may be misleading."
+)
+
+print(
+    f"TotalCharges has {df['TotalCharges'].isna().sum()} missing "
+    "values after numeric conversion. These will be imputed."
+)
+
+for column in segment_columns:
+    summary = (
+        eda.groupby(column)["Churn"]
+        .agg(["mean", "size"])
+        .sort_values("mean", ascending=False)
+    )
+
+    highest = summary.iloc[0]
+    lowest = summary.iloc[-1]
+
+    print(
+        f"\n{column}: '{summary.index[0]}' has the highest "
+        f"training churn rate ({highest['mean']:.2%}, "
+        f"n={int(highest['size'])}); '{summary.index[-1]}' "
+        f"has the lowest ({lowest['mean']:.2%}, "
+        f"n={int(lowest['size'])})."
+    )
+
+print("\nMean numerical attributes by churn:")
+display(eda.groupby("Churn")[numeric].mean().round(2))
+
+print(
+    "\nThese findings show associations, not proof that an "
+    "attribute causes churn."
+)
+
+
+# ============================================================
+# TASK 2 — PREPROCESSING
+# ============================================================
+
+def make_preprocessor(scale=True):
+    numerical_steps = [
+        ("imputer", SimpleImputer(strategy="median"))
+    ]
+
+    if scale:
+        numerical_steps.append(("scaler", StandardScaler()))
+
+    return ColumnTransformer([
+        ("numerical", Pipeline(numerical_steps), numeric),
+
+        ("categorical", Pipeline([
+            ("imputer", SimpleImputer(strategy="most_frequent")),
+            ("encoder", OneHotEncoder(handle_unknown="ignore"))
+        ]), categorical)
+    ])
+
+
+# ============================================================
+# TASK 2 — MODELS AND HYPERPARAMETER SEARCH SPACES
+# Experimental settings: BASELINE versus TUNED
+# ============================================================
+
+experiments = {
+    "KNN": {
+        "model": KNeighborsClassifier(n_neighbors=5),
+        "scale": True,
+        "parameters": {
+            "model__n_neighbors": [5, 15, 25],
+            "model__weights": ["uniform", "distance"]
+        }
+    },
+
+    "Logistic Regression": {
+        "model": LogisticRegression(
+            max_iter=3000,
+            random_state=SEED
+        ),
+        "scale": True,
+        "parameters": {
+            "model__C": [0.1, 1, 10],
+            "model__class_weight": [None, "balanced"]
+        }
+    },
+
+    "Random Forest": {
+        "model": RandomForestClassifier(
+            n_estimators=100,
+            random_state=SEED
+        ),
+        "scale": False,
+        "parameters": {
+            "model__n_estimators": [100, 200],
+            "model__max_depth": [None, 10],
+            "model__min_samples_leaf": [1, 5]
+        }
+    }
+}
+
+cv = StratifiedKFold(
+    n_splits=5,
+    shuffle=True,
+    random_state=SEED
+)
+
+fitted_models = {}
+tuning_rows = []
+
+
+# ============================================================
+# TASK 2 — TRAINING AND TUNING
+# ============================================================
+
+for name, settings in experiments.items():
+    print(f"\nTraining and tuning: {name}")
+
+    pipeline = Pipeline([
+        ("preprocessing", make_preprocessor(settings["scale"])),
+        ("model", settings["model"])
+    ])
+
+    # Baseline model
+    pipeline.fit(X_train, y_train)
+    fitted_models[f"{name} - Baseline"] = pipeline
+
+    # Tuned model: all preprocessing is fitted within CV folds.
+    search = GridSearchCV(
+        estimator=pipeline,
+        param_grid=settings["parameters"],
+        scoring="f1",
+        cv=cv,
+        n_jobs=-1,
+        error_score="raise"
+    )
+
+    search.fit(X_train, y_train)
+
+    fitted_models[f"{name} - Tuned"] = search.best_estimator_
+
+    tuning_rows.append({
+        "Model": name,
+        "Best CV F1": search.best_score_,
+        "Best parameters": str(search.best_params_)
+    })
+
+    print("Best parameters:", search.best_params_)
+    print("Best cross-validation F1:", round(search.best_score_, 4))
+
+tuning_results = pd.DataFrame(tuning_rows)
+
+print("\nHYPERPARAMETER TUNING SUMMARY")
+display(tuning_results)
+
+# Select among tuned candidates BEFORE test evaluation.
+selected_name = tuning_results.loc[
+    tuning_results["Best CV F1"].idxmax(), "Model"
+]
+
+print("\nSelected using training CV:", selected_name)
+
+
+# ============================================================
+# TASK 2 — FINAL TEST EVALUATION
+# Do not retune models based on these results.
+# ============================================================
+
+def evaluate_model(name, model):
+    predictions = model.predict(X_test)
+    probabilities = model.predict_proba(X_test)[:, 1]
+
+    return {
+        "Model": name,
+        "Accuracy": accuracy_score(y_test, predictions),
+        "Precision": precision_score(
+            y_test, predictions, zero_division=0
+        ),
+        "Recall": recall_score(
+            y_test, predictions, zero_division=0
+        ),
+        "F1": f1_score(
+            y_test, predictions, zero_division=0
+        ),
+        "ROC-AUC": roc_auc_score(y_test, probabilities),
+        "Average precision": average_precision_score(
+            y_test, probabilities
+        )
+    }
+
+# Dummy reference: predicts the majority class.
+dummy = DummyClassifier(strategy="prior")
+dummy.fit(X_train, y_train)
+
+result_rows = [evaluate_model("Dummy reference", dummy)]
+
+fig, axes = plt.subplots(2, 3, figsize=(15, 9))
+
+for (name, model), ax in zip(fitted_models.items(), axes.flat):
+    result_rows.append(evaluate_model(name, model))
+
+    predictions = model.predict(X_test)
+
+    ConfusionMatrixDisplay.from_predictions(
+        y_test,
+        predictions,
+        display_labels=["Stay", "Churn"],
+        colorbar=False,
+        ax=ax
+    )
+    ax.set_title(name)
+
+plt.tight_layout()
+plt.show()
+
+results = pd.DataFrame(result_rows)
+
+print("\nFINAL TEST RESULTS")
+display(results.round(4))
+
+results.set_index("Model")[["Precision", "Recall", "F1"]].plot.bar(
+    figsize=(12, 5)
+)
+plt.title("Baseline versus Tuned Model Performance")
+plt.ylabel("Score")
+plt.ylim(0, 1)
+plt.tight_layout()
+plt.show()
+
+
+# ============================================================
+# TASK 2 — RESULTS DISCUSSION
+# ============================================================
+
+print("\nMODEL COMPARISON")
+
+for name in experiments:
+    baseline = results.loc[
+        results["Model"] == f"{name} - Baseline"
+    ].iloc[0]
+
+    tuned = results.loc[
+        results["Model"] == f"{name} - Tuned"
+    ].iloc[0]
+
+    print(
+        f"{name}: baseline test F1 = {baseline['F1']:.4f}; "
+        f"tuned test F1 = {tuned['F1']:.4f}; "
+        f"change = {tuned['F1'] - baseline['F1']:+.4f}"
+    )
+
+selected_result = results.loc[
+    results["Model"] == f"{selected_name} - Tuned"
+].iloc[0]
+
+print(
+    f"\nThe candidate selected by training cross-validation was "
+    f"{selected_name}. Its test precision was "
+    f"{selected_result['Precision']:.4f}, recall was "
+    f"{selected_result['Recall']:.4f}, and F1 was "
+    f"{selected_result['F1']:.4f}."
+)
+
+print(
+    "\nTuning does not guarantee improvement on unseen data. "
+    "F1 balances precision and recall, while ROC-AUC and average "
+    "precision assess ranking. Accuracy alone is insufficient "
+    "when the classes are imbalanced."
+)
+
+
+# ============================================================
+# TASK 3 — ETHICS AND POST-DEPLOYMENT DISCUSSION
+# These are notes to adapt for your written report.
+# ============================================================
+
+print("""
+TASK 3: AI ETHICS DURING DEVELOPMENT
+
+1. Privacy:
+   Customer IDs were excluded from model inputs. Real customer
+   data would also require access controls, minimization,
+   secure storage and an appropriate lawful purpose.
+
+2. Reliable evaluation:
+   The test set was separated before feature exploration.
+   Imputation, encoding and scaling were learned inside training
+   folds through a pipeline, preventing preprocessing leakage.
+
+3. Fairness:
+   This simplified experiment retains demographic attributes.
+   A subgroup fairness audit was NOT implemented. Before
+   deployment, compare error rates across demographic groups,
+   examine proxy variables and assess whether demographic
+   predictors are justified. Removing them alone cannot
+   guarantee fairness.
+
+4. Transparency:
+   Hyperparameters, evaluation metrics and model errors are
+   reported. Observed associations are not treated as causes.
+
+5. Responsible use:
+   Predictions should support voluntary customer assistance.
+   They should not be used to punish customers or unfairly
+   restrict access to services.
+
+
+POST-DEPLOYMENT STRATEGIES
+
+1. Validate on recent customers with a clearly defined future
+   churn prediction window and features available at scoring time.
+
+2. Select the decision threshold using validation data,
+   outreach costs and staff capacity.
+
+3. Monitor missing values, new categories and changes in
+   customer characteristics.
+
+4. Once actual outcomes become available, monitor precision,
+   recall, F1, ranking performance and probability calibration.
+
+5. Review subgroup errors, customer complaints and the
+   distribution of retention benefits.
+
+6. Provide human review and a way to correct inaccurate data.
+
+7. Retrain using reviewed data, validate updates and retain
+   a previous model for rollback.
+
+8. Use controlled experiments to check whether retention
+   offers actually reduce churn. Predicting churn does not
+   prove that an intervention will prevent it.
+
+
+LIMITATIONS
+
+- A single random train/test split was used.
+- Hyperparameter searches were limited.
+- No external or temporal validation was performed.
+- No fairness audit or probability calibration was performed.
+- The experiment does not establish causal relationships.
+- Results do not establish production readiness.
+""")
+
+
+# ============================================================
+# SAVE THE MAIN TABLES
+# ============================================================
+
+results.to_csv("model_comparison.csv", index=False)
+tuning_results.to_csv("best_parameters.csv", index=False)
+metadata.to_csv("dataset_metadata.csv")
+
+print("""
+FINISHED
+
+Saved:
+- model_comparison.csv
+- best_parameters.csv
+- dataset_metadata.csv
+
+Download these through Colab's Files panel.
+
+For your report, include:
+1. Dataset description
+2. EDA charts and measured insights
+3. Preprocessing and experimental setup
+4. Baseline versus tuned results
+5. Ethics and post-deployment strategies
+6. Conclusion, limitations and references
+
+Dataset source:
+https://github.com/IBM/telco-customer-churn-on-icp4d
+
+Library documentation:
+https://scikit-learn.org/stable/
+""")
