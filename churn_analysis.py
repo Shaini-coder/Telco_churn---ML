@@ -62,7 +62,14 @@ url = (
     "data/Telco-Customer-Churn.csv"
 )
 
-df = pd.read_csv(url)
+# Load the customer churn dataset
+try:
+    df = pd.read_csv(url)
+    print("Dataset loaded successfully.")
+
+except Exception as error:
+    print("Unable to load the dataset:", error)
+    raise
 
 # TotalCharges contains text; blank values become missing.
 df["TotalCharges"] = pd.to_numeric(
