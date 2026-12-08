@@ -144,8 +144,20 @@ categorical = [column for column in X.columns if column not in numeric]
 eda = X_train.copy()
 eda["Churn"] = y_train
 
+# Descriptive statistics for numerical features
 print("\nNumerical statistics — training data:")
 display(eda[numeric].describe().round(2))
+
+# Additional statistical measures
+additional_stats = pd.DataFrame({
+    "Median": eda[numeric].median(),
+    "Variance": eda[numeric].var(),
+    "Skewness": eda[numeric].skew(),
+    "Range": eda[numeric].max() - eda[numeric].min()
+})
+
+print("\nAdditional numerical statistics:")
+display(additional_stats.round(2))
 
 print("\nCategorical statistics — training data:")
 for column in categorical:
