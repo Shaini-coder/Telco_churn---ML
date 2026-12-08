@@ -15,28 +15,39 @@
 # 5. Discuss AI ethics and post-deployment strategies.
 
 # Dataset: IBM Telco Customer Churn Dataset
+# Data handling
 import pandas as pd
+
+# Data visualisation
 import matplotlib.pyplot as plt
 import seaborn as sns
 
+# Data splitting and hyperparameter tuning
 from sklearn.model_selection import (
     train_test_split, StratifiedKFold, GridSearchCV
 )
+
+# Data preprocessing
 from sklearn.compose import ColumnTransformer
 from sklearn.pipeline import Pipeline
 from sklearn.impute import SimpleImputer
 from sklearn.preprocessing import OneHotEncoder, StandardScaler
+
+# Machine learning classification models
 from sklearn.neighbors import KNeighborsClassifier
 from sklearn.linear_model import LogisticRegression
 from sklearn.ensemble import RandomForestClassifier
 from sklearn.dummy import DummyClassifier
+
+# Model evaluation metrics
 from sklearn.metrics import (
     accuracy_score, precision_score, recall_score,
     f1_score, roc_auc_score, average_precision_score,
     ConfusionMatrixDisplay
 )
-from IPython.display import display
 
+# Display tables
+from IPython.display import display
 sns.set_theme(style="whitegrid")
 SEED = 42
 
