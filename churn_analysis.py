@@ -1,8 +1,20 @@
 # ============================================================
-# TELCO CUSTOMER CHURN — TASKS 1, 2 AND 3
-# Run this entire cell in Google Colab.
+# TELCO CUSTOMER CHURN CLASSIFICATION
+# Machine Learning Project - Tasks 1, 2 and 3
 # ============================================================
 
+# Project Introduction:
+# This project uses machine learning to predict whether a
+# telecommunications customer is likely to leave the company.
+
+# Project Objectives:
+# 1. Explore and understand the customer dataset.
+# 2. Clean and preprocess customer information.
+# 3. Train KNN, Logistic Regression and Random Forest models.
+# 4. Evaluate and compare classification model performance.
+# 5. Discuss AI ethics and post-deployment strategies.
+
+# Dataset: IBM Telco Customer Churn Dataset
 import pandas as pd
 import matplotlib.pyplot as plt
 import seaborn as sns
