@@ -80,7 +80,17 @@ print("\nTASK 1: DATASET OVERVIEW")
 print("Rows:", df.shape[0])
 print("Columns:", df.shape[1])
 
+# Display the first five records
+print("\nFirst five records:")
 display(df.head())
+
+# Display all column names
+print("\nDataset column names:")
+print(df.columns.tolist())
+
+# Display detailed dataset information
+print("\nDataset information:")
+df.info()
 
 metadata = pd.DataFrame({
     "Data type": df.dtypes.astype(str),
