@@ -182,8 +182,8 @@ else:
         print("\nRecords with repeated customer IDs:")
         display(df[df["customerID"].duplicated(keep=False)])
 assert df["customerID"].is_unique, "Inspect repeated customers before splitting."
-assert df["Churn"].notna().all(), "The target contains missing values."
-assert set(df["Churn"].unique()) == {"Yes", "No"}
+# Validate target labels
+assert set(df["Churn"].unique()) == {"Yes", "No"}, "Invalid churn labels."
 
 class_distribution = pd.DataFrame({
     "Count": df["Churn"].value_counts(),
