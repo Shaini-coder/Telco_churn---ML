@@ -193,9 +193,24 @@ class_distribution = pd.DataFrame({
 print("\nClass distribution:")
 display(class_distribution.round(2))
 
-sns.countplot(data=df, x="Churn", order=["No", "Yes"])
+# Visualise customer churn distribution
+plt.figure(figsize=(7, 5))
+
+ax = sns.countplot(
+    data=df,
+    x="Churn",
+    order=["No", "Yes"]
+)
+
+# Display customer counts above each bar
+for container in ax.containers:
+    ax.bar_label(container)
+
 plt.title("Customer Churn Distribution")
-plt.ylabel("Number of customers")
+plt.xlabel("Customer Churn Status")
+plt.ylabel("Number of Customers")
+plt.xticks([0, 1], ["Stayed", "Churned"])
+plt.tight_layout()
 plt.show()
 
 
