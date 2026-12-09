@@ -651,11 +651,8 @@ def evaluate_model(name, model):
             y_test, probabilities
         )
     }
-
-# Dummy reference: predicts the majority class.
-dummy = DummyClassifier(strategy="prior")
-dummy.fit(X_train, y_train)
-
+# Majority-class reference model
+dummy = DummyClassifier(strategy="prior").fit(X_train, y_train)
 result_rows = [evaluate_model("Dummy reference", dummy)]
 
 fig, axes = plt.subplots(2, 3, figsize=(15, 9))
