@@ -546,18 +546,15 @@ experiments = {
     }
 },
 
-    "Random Forest": {
-        "model": RandomForestClassifier(
-            n_estimators=100,
-            random_state=SEED
-        ),
-        "scale": False,
-        "parameters": {
-            "model__n_estimators": [100, 200],
-            "model__max_depth": [None, 10],
-            "model__min_samples_leaf": [1, 5]
-        }
+"Random Forest": {
+    "model": RandomForestClassifier(n_estimators=100, random_state=SEED),
+    "scale": False,
+    "parameters": {
+        "model__n_estimators": [100, 200],
+        "model__max_depth": [None, 10],
+        "model__min_samples_leaf": [1, 5]
     }
+}
 }
 
 cv = StratifiedKFold(
