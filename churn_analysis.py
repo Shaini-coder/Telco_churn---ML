@@ -311,7 +311,29 @@ for column, ax in zip(numeric, axes):
 
 plt.tight_layout()
 plt.show()
+# Gender and churn analysis
+gender_churn = eda.groupby("gender")["Churn"].mean() * 100
 
+print("\nChurn percentage by gender:")
+display(gender_churn.round(2))
+
+# Visualise churn rate by gender
+plt.figure(figsize=(7, 5))
+
+ax = sns.barplot(
+    x=gender_churn.index,
+    y=gender_churn.values,
+    color="skyblue"
+)
+
+ax.bar_label(ax.containers[0], fmt="%.2f%%")
+
+plt.title("Customer Churn Rate by Gender")
+plt.xlabel("Gender")
+plt.ylabel("Churn Rate (%)")
+plt.ylim(0, 100)
+plt.tight_layout()
+plt.show()
 # Segment churn rates
 segment_columns = ["Contract", "InternetService", "PaymentMethod"]
 
