@@ -112,9 +112,25 @@ if missing_summary.empty:
     print("No missing values found.")
 else:
     display(missing_summary.round(2))
-print("Duplicate rows:", df.duplicated().sum())
-print("Repeated customer IDs:", df["customerID"].duplicated().sum())
+# Check for duplicate records
+duplicate_rows = df.duplicated().sum()
+duplicate_ids = df["customerID"].duplicated().sum()
 
+print("\nDuplicate record analysis:")
+print("Duplicate rows:", duplicate_rows)
+print("Repeated customer IDs:", duplicate_ids)
+
+if duplicate_rows == 0 and duplicate_ids == 0:
+    print("No duplicate records found.")
+else:
+    print("Duplicate records detected.")
+
+    if duplicate_rows > 0:
+        display(df[df.duplicated(keep=False)])
+
+    if duplicate_ids > 0:
+        print("\nRecords with repeated customer IDs:")
+        display(df[df["customerID"].duplicated(keep=False)])
 assert df["customerID"].is_unique, "Inspect repeated customers before splitting."
 assert df["Churn"].notna().all(), "The target contains missing values."
 assert set(df["Churn"].unique()) == {"Yes", "No"}
