@@ -237,15 +237,13 @@ plt.show()
 X = df.drop(columns=["customerID", "Churn"])
 y = df["Churn"].map({"No": 0, "Yes": 1})
 
+# Split data into 80% training and 20% testing
 X_train, X_test, y_train, y_test = train_test_split(
-    X, y,
-    test_size=0.20,
-    stratify=y,
-    random_state=SEED
+    X, y, test_size=0.2, random_state=SEED, stratify=y
 )
 
-print("\nTraining customers:", len(X_train))
-print("Test customers:", len(X_test))
+print("\nTraining set:", X_train.shape)
+print("Testing set:", X_test.shape)
 
 # Identify numerical and categorical features
 numeric = numerical_columns
