@@ -251,9 +251,8 @@ print("Test customers:", len(X_test))
 numeric = numerical_columns
 categorical = [col for col in X.columns if col not in numeric]
 
-# Feature exploration uses only training data.
-eda = X_train.copy()
-eda["Churn"] = y_train
+# Combine training features and target for EDA
+eda = pd.concat([X_train, y_train], axis=1)
 
 # Descriptive statistics for numerical features
 print("\nNumerical statistics — training data:")
