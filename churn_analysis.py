@@ -537,17 +537,14 @@ experiments = {
     }
 },
 
-    "Logistic Regression": {
-        "model": LogisticRegression(
-            max_iter=3000,
-            random_state=SEED
-        ),
-        "scale": True,
-        "parameters": {
-            "model__C": [0.1, 1, 10],
-            "model__class_weight": [None, "balanced"]
-        }
-    },
+"Logistic Regression": {
+    "model": LogisticRegression(max_iter=3000, random_state=SEED),
+    "scale": True,
+    "parameters": {
+        "model__C": [0.1, 1, 10],
+        "model__class_weight": [None, "balanced"]
+    }
+},
 
     "Random Forest": {
         "model": RandomForestClassifier(
