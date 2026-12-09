@@ -528,14 +528,14 @@ def make_preprocessor(scale=True):
 # ============================================================
 
 experiments = {
-    "KNN": {
-        "model": KNeighborsClassifier(n_neighbors=5),
-        "scale": True,
-        "parameters": {
-            "model__n_neighbors": [5, 15, 25],
-            "model__weights": ["uniform", "distance"]
-        }
-    },
+"KNN": {
+    "model": KNeighborsClassifier(n_neighbors=5),
+    "scale": True,
+    "parameters": {
+        "model__n_neighbors": [5, 15, 25],  # Neighbour count
+        "model__weights": ["uniform", "distance"]  # Voting weights
+    }
+},
 
     "Logistic Regression": {
         "model": LogisticRegression(
