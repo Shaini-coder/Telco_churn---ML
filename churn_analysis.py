@@ -72,6 +72,24 @@ except Exception as error:
     raise
 
 # TotalCharges contains text; blank values become missing.
+# Check blank values before numerical conversion
+blank_charges = df["TotalCharges"].astype(str).str.strip().eq("").sum()
+missing_before = df["TotalCharges"].isna().sum()
+
+print("\nTotalCharges conversion:")
+print("Blank values before conversion:", blank_charges)
+
+# Convert TotalCharges into a numerical data type
+df["TotalCharges"] = pd.to_numeric(
+    df["TotalCharges"], errors="coerce"
+)
+
+# Check missing values after conversion
+missing_after = df["TotalCharges"].isna().sum()
+
+print("Missing values after conversion:", missing_after)
+print("New missing values:", missing_after - missing_before)
+print("Updated data type:", df["TotalCharges"].dtype)
 # Validate numerical feature values
 numerical_columns = ["tenure", "MonthlyCharges", "TotalCharges"]
 
