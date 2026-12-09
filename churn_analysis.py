@@ -247,8 +247,9 @@ X_train, X_test, y_train, y_test = train_test_split(
 print("\nTraining customers:", len(X_train))
 print("Test customers:", len(X_test))
 
-numeric = ["tenure", "MonthlyCharges", "TotalCharges"]
-categorical = [column for column in X.columns if column not in numeric]
+# Identify numerical and categorical features
+numeric = numerical_columns
+categorical = [col for col in X.columns if col not in numeric]
 
 # Feature exploration uses only training data.
 eda = X_train.copy()
