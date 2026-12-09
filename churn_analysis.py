@@ -427,15 +427,19 @@ plt.xticks(rotation=0)
 plt.tight_layout()
 plt.show()
 # Segment churn rates
-segment_columns = ["Contract", "InternetService", "PaymentMethod"]
+# Categorical churn analysis
+segment_columns = ["gender", "Contract", "InternetService", "PaymentMethod"]
 
-fig, axes = plt.subplots(1, 3, figsize=(15, 5))
+plt.figure(figsize=(12, 8))
 
-for column, ax in zip(segment_columns, axes):
-    rates = eda.groupby(column)["Churn"].mean().mul(100)
-    rates.plot.bar(ax=ax)
-    ax.set_title(f"Churn by {column}")
-    ax.set_ylabel("Churn rate (%)")
+for i, column in enumerate(segment_columns):
+    rates = eda.groupby(column)["Churn"].mean() * 100
+
+    plt.subplot(2, 2, i + 1)
+    plt.bar(rates.index, rates.values)
+    plt.title(f"Churn by {column}")
+    plt.ylabel("Churn Rate (%)")
+    plt.xticks(rotation=20)
 
 plt.tight_layout()
 plt.show()
