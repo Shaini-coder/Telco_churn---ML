@@ -72,6 +72,29 @@ except Exception as error:
     raise
 
 # TotalCharges contains text; blank values become missing.
+# Validate required dataset columns
+required_columns = [
+    "customerID",
+    "Churn",
+    "tenure",
+    "MonthlyCharges",
+    "TotalCharges",
+    "Contract",
+    "InternetService",
+    "PaymentMethod"
+]
+
+missing_columns = [
+    column for column in required_columns
+    if column not in df.columns
+]
+
+print("\nDataset validation:")
+
+if missing_columns:
+    raise ValueError(f"Missing required columns: {missing_columns}")
+else:
+    print("All required columns are available.")
 # Check blank values before numerical conversion
 blank_charges = df["TotalCharges"].astype(str).str.strip().eq("").sum()
 missing_before = df["TotalCharges"].isna().sum()
