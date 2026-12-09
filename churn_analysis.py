@@ -210,6 +210,22 @@ plt.title("Customer Churn Distribution")
 plt.xlabel("Customer Churn Status")
 plt.ylabel("Number of Customers")
 plt.xticks([0, 1], ["Stayed", "Churned"])
+# Visualise customer churn percentages
+churn_counts = df["Churn"].value_counts().reindex(["No", "Yes"])
+
+plt.figure(figsize=(6, 6))
+
+plt.pie(
+    churn_counts,
+    labels=["Stayed", "Churned"],
+    autopct="%1.1f%%",
+    startangle=90,
+    colors=["lightblue", "lightcoral"]
+)
+
+plt.title("Customer Churn Percentage")
+plt.tight_layout()
+plt.show()
 plt.tight_layout()
 plt.show()
 
