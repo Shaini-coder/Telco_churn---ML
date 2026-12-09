@@ -72,9 +72,18 @@ except Exception as error:
     raise
 
 # TotalCharges contains text; blank values become missing.
-df["TotalCharges"] = pd.to_numeric(
-    df["TotalCharges"], errors="coerce"
-)
+# Validate numerical feature values
+numerical_columns = ["tenure", "MonthlyCharges", "TotalCharges"]
+
+print("\nNumerical data validation:")
+
+for column in numerical_columns:
+    negative_count = (df[column] < 0).sum()
+
+    print(f"{column}: {negative_count} negative values")
+
+    if negative_count > 0:
+        print(f"Warning: Invalid values found in {column}")
 
 print("\nTASK 1: DATASET OVERVIEW")
 print("Rows:", df.shape[0])
