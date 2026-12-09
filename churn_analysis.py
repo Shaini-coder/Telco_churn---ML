@@ -517,15 +517,15 @@ def make_preprocessor(scale=True):
     if scale:
         numerical_steps.append(("scaler", StandardScaler()))
 
+    categorical_steps = [
+        ("imputer", SimpleImputer(strategy="most_frequent")),
+        ("encoder", OneHotEncoder(handle_unknown="ignore"))
+    ]
+
     return ColumnTransformer([
         ("numerical", Pipeline(numerical_steps), numeric),
-
-        ("categorical", Pipeline([
-            ("imputer", SimpleImputer(strategy="most_frequent")),
-            ("encoder", OneHotEncoder(handle_unknown="ignore"))
-        ]), categorical)
+        ("categorical", Pipeline(categorical_steps), categorical)
     ])
-
 
 # ============================================================
 # TASK 2 — MODELS AND HYPERPARAMETER SEARCH SPACES
