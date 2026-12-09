@@ -507,9 +507,7 @@ imputation_summary = pd.DataFrame({
 
 display(imputation_summary.round(2))
 def make_preprocessor(scale=True):
-    numerical_steps = [
-        ("imputer", SimpleImputer(strategy="median"))
-    ]
+    numerical_steps = [("imputer", SimpleImputer(strategy="median"))]
 
     if scale:
         numerical_steps.append(("scaler", StandardScaler()))
