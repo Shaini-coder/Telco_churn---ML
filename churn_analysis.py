@@ -444,16 +444,11 @@ for i, column in enumerate(segment_columns):
 plt.tight_layout()
 plt.show()
 
-# Correlations
+# Correlation heatmap
 plt.figure(figsize=(7, 5))
-sns.heatmap(
-    eda[numeric + ["Churn"]].corr(),
-    annot=True,
-    fmt=".2f",
-    cmap="coolwarm",
-    center=0
-)
-plt.title("Numerical Correlations — Training Data")
+correlation = eda[numeric + ["Churn"]].corr()
+sns.heatmap(correlation, annot=True, cmap="coolwarm", fmt=".2f", center=0)
+plt.title("Correlation Heatmap")
 plt.tight_layout()
 plt.show()
 
