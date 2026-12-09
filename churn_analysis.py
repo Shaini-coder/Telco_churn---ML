@@ -334,6 +334,25 @@ plt.ylabel("Churn Rate (%)")
 plt.ylim(0, 100)
 plt.tight_layout()
 plt.show()
+# Contract type and churn analysis
+contract_summary = eda.groupby("Contract")["Churn"].agg(
+    Total_Customers="size",
+    Churned_Customers="sum",
+    Churn_Rate="mean"
+)
+
+# Convert churn rate into percentage
+contract_summary["Churn_Rate"] = (
+    contract_summary["Churn_Rate"] * 100
+)
+
+# Sort contract types by churn rate
+contract_summary = contract_summary.sort_values(
+    "Churn_Rate", ascending=False
+)
+
+print("\nContract type and churn analysis:")
+display(contract_summary.round(2))
 # Segment churn rates
 segment_columns = ["Contract", "InternetService", "PaymentMethod"]
 
