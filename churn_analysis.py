@@ -353,6 +353,42 @@ contract_summary = contract_summary.sort_values(
 
 print("\nContract type and churn analysis:")
 display(contract_summary.round(2))
+# Customer tenure and churn analysis
+tenure_groups = pd.cut(
+    eda["tenure"],
+    bins=[-1, 12, 24, 48, float("inf")],
+    labels=["0-12 Months", "13-24 Months",
+            "25-48 Months", "49+ Months"]
+)
+
+tenure_summary = eda.groupby(
+    tenure_groups, observed=True
+)["Churn"].agg(
+    Total_Customers="size",
+    Churn_Rate="mean"
+)
+
+tenure_summary["Churn_Rate"] *= 100
+
+print("\nCustomer tenure and churn analysis:")
+display(tenure_summary.round(2))
+
+# Visualise churn rate by tenure group
+plt.figure(figsize=(8, 5))
+
+ax = tenure_summary["Churn_Rate"].plot.bar(
+    color="skyblue"
+)
+
+ax.bar_label(ax.containers[0], fmt="%.2f%%")
+
+plt.title("Customer Churn Rate by Tenure")
+plt.xlabel("Tenure Group")
+plt.ylabel("Churn Rate (%)")
+plt.ylim(0, 100)
+plt.xticks(rotation=0)
+plt.tight_layout()
+plt.show()
 # Segment churn rates
 segment_columns = ["Contract", "InternetService", "PaymentMethod"]
 
