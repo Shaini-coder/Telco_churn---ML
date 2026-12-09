@@ -92,13 +92,26 @@ print(df.columns.tolist())
 print("\nDataset information:")
 df.info()
 
+# Dataset metadata and missing value analysis
 metadata = pd.DataFrame({
     "Data type": df.dtypes.astype(str),
     "Missing values": df.isna().sum(),
+    "Missing percentage": df.isna().mean() * 100,
     "Unique values": df.nunique()
 })
-display(metadata)
 
+print("\nDataset metadata:")
+display(metadata.round(2))
+
+# Display columns containing missing values
+missing_summary = metadata[metadata["Missing values"] > 0]
+
+print("\nMissing value summary:")
+
+if missing_summary.empty:
+    print("No missing values found.")
+else:
+    display(missing_summary.round(2))
 print("Duplicate rows:", df.duplicated().sum())
 print("Repeated customer IDs:", df["customerID"].duplicated().sum())
 
