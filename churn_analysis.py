@@ -332,7 +332,15 @@ print(
 # ============================================================
 # TASK 2 — PREPROCESSING
 # ============================================================
+# Missing value handling summary
+print("\nMissing value handling - Training data:")
 
+imputation_summary = pd.DataFrame({
+    "Missing values": X_train[numeric].isna().sum(),
+    "Median replacement": X_train[numeric].median()
+})
+
+display(imputation_summary.round(2))
 def make_preprocessor(scale=True):
     numerical_steps = [
         ("imputer", SimpleImputer(strategy="median"))
