@@ -389,6 +389,43 @@ plt.ylim(0, 100)
 plt.xticks(rotation=0)
 plt.tight_layout()
 plt.show()
+# Monthly charges and churn analysis
+charge_groups = pd.cut(
+    eda["MonthlyCharges"],
+    bins=[0, 30, 60, 90, float("inf")],
+    labels=["0-30", "30-60", "60-90", "90+"],
+    include_lowest=True
+)
+
+charge_summary = eda.groupby(
+    charge_groups, observed=True
+)["Churn"].agg(
+    Total_Customers="size",
+    Churned_Customers="sum",
+    Churn_Rate="mean"
+)
+
+charge_summary["Churn_Rate"] *= 100
+
+print("\nMonthly charges and churn analysis:")
+display(charge_summary.round(2))
+
+# Visualise churn rate by monthly charges
+plt.figure(figsize=(8, 5))
+
+ax = charge_summary["Churn_Rate"].plot.bar(
+    color="lightgreen"
+)
+
+ax.bar_label(ax.containers[0], fmt="%.2f%%")
+
+plt.title("Customer Churn Rate by Monthly Charges")
+plt.xlabel("Monthly Charges Group")
+plt.ylabel("Churn Rate (%)")
+plt.ylim(0, 100)
+plt.xticks(rotation=0)
+plt.tight_layout()
+plt.show()
 # Segment churn rates
 segment_columns = ["Contract", "InternetService", "PaymentMethod"]
 
