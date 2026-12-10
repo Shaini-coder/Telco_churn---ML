@@ -576,9 +576,8 @@ for name, settings in experiments.items():
         ("model", settings["model"])
     ])
 
-    # Baseline model
-    pipeline.fit(X_train, y_train)
-    fitted_models[f"{name} - Baseline"] = pipeline
+    # Train and store the baseline model
+    fitted_models[f"{name} - Baseline"] = pipeline.fit(X_train, y_train)
 
     # Tuned model: all preprocessing is fitted within CV folds.
     search = GridSearchCV(
