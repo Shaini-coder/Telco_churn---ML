@@ -634,19 +634,16 @@ def evaluate_model(name, model):
 dummy = DummyClassifier(strategy="prior").fit(X_train, y_train)
 result_rows = [evaluate_model("Dummy reference", dummy)]
 
+# Confusion matrices for all models
 fig, axes = plt.subplots(2, 3, figsize=(15, 9))
 
 for (name, model), ax in zip(fitted_models.items(), axes.flat):
     result_rows.append(evaluate_model(name, model))
 
-    predictions = model.predict(X_test)
-
     ConfusionMatrixDisplay.from_predictions(
-        y_test,
-        predictions,
+        y_test, model.predict(X_test),
         display_labels=["Stay", "Churn"],
-        colorbar=False,
-        ax=ax
+        colorbar=False, ax=ax
     )
     ax.set_title(name)
 
