@@ -557,11 +557,8 @@ experiments = {
 }
 }
 
-cv = StratifiedKFold(
-    n_splits=5,
-    shuffle=True,
-    random_state=SEED
-)
+# Five-fold stratified cross-validation
+cv = StratifiedKFold(n_splits=5, shuffle=True, random_state=SEED)
 
 fitted_models = {}
 tuning_rows = []
