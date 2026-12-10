@@ -267,14 +267,9 @@ additional_stats = pd.DataFrame({
 print("\nAdditional numerical statistics:")
 display(additional_stats.round(2))
 
-print("\nCategorical statistics — training data:")
-for column in categorical:
-    print(f"\n{column}")
-    display(
-        eda.groupby(column)["Churn"]
-        .agg(Customers="size", Churn_rate="mean")
-        .round(3)
-    )
+# Summary of categorical features
+print("\nCategorical statistics:")
+display(eda[categorical].describe().T)
 
 
 # ============================================================
