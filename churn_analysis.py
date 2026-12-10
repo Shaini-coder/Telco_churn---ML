@@ -624,19 +624,11 @@ def evaluate_model(name, model):
     return {
         "Model": name,
         "Accuracy": accuracy_score(y_test, predictions),
-        "Precision": precision_score(
-            y_test, predictions, zero_division=0
-        ),
-        "Recall": recall_score(
-            y_test, predictions, zero_division=0
-        ),
-        "F1": f1_score(
-            y_test, predictions, zero_division=0
-        ),
+        "Precision": precision_score(y_test, predictions, zero_division=0),
+        "Recall": recall_score(y_test, predictions, zero_division=0),
+        "F1": f1_score(y_test, predictions, zero_division=0),
         "ROC-AUC": roc_auc_score(y_test, probabilities),
-        "Average precision": average_precision_score(
-            y_test, probabilities
-        )
+        "Average precision": average_precision_score(y_test, probabilities)
     }
 # Majority-class reference model
 dummy = DummyClassifier(strategy="prior").fit(X_train, y_train)
