@@ -16,6 +16,7 @@
 
 # Dataset: IBM Telco Customer Churn Dataset
 # Data handling
+import os
 import pandas as pd
 
 # Data visualisation
@@ -710,31 +711,12 @@ Limitations:
 # SAVE THE MAIN TABLES
 # ============================================================
 
-results.to_csv("model_comparison.csv", index=False)
-tuning_results.to_csv("best_parameters.csv", index=False)
-metadata.to_csv("dataset_metadata.csv")
+# Save results in a separate folder
+os.makedirs("results", exist_ok=True)
 
-print("""
-FINISHED
+results.to_csv("results/model_comparison.csv", index=False)
+tuning_results.to_csv("results/best_parameters.csv", index=False)
+metadata.to_csv("results/dataset_metadata.csv")
 
-Saved:
-- model_comparison.csv
-- best_parameters.csv
-- dataset_metadata.csv
-
-Download these through Colab's Files panel.
-
-For your report, include:
-1. Dataset description
-2. EDA charts and measured insights
-3. Preprocessing and experimental setup
-4. Baseline versus tuned results
-5. Ethics and post-deployment strategies
-6. Conclusion, limitations and references
-
-Dataset source:
-https://github.com/IBM/telco-customer-churn-on-icp4d
-
-Library documentation:
-https://scikit-learn.org/stable/
-""")
+print("\nAnalysis completed successfully.")
+print("Output files saved in the results folder.")
