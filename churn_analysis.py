@@ -683,17 +683,11 @@ display(pd.DataFrame(comparison, columns=[
     "Model", "Baseline F1", "Tuned F1", "Improvement"
 ]).round(4))
 
-selected_result = results.loc[
-    results["Model"] == f"{selected_name} - Tuned"
-].iloc[0]
+# Display the selected model's performance
+selected_result = results[results["Model"] == f"{selected_name} - Tuned"]
 
-print(
-    f"\nThe candidate selected by training cross-validation was "
-    f"{selected_name}. Its test precision was "
-    f"{selected_result['Precision']:.4f}, recall was "
-    f"{selected_result['Recall']:.4f}, and F1 was "
-    f"{selected_result['F1']:.4f}."
-)
+print("\nSelected model performance:")
+display(selected_result.round(4))
 
 print(
     "\nTuning does not guarantee improvement on unseen data. "
