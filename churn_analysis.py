@@ -655,12 +655,14 @@ results = pd.DataFrame(result_rows)
 print("\nFINAL TEST RESULTS")
 display(results.round(4))
 
-results.set_index("Model")[["Precision", "Recall", "F1"]].plot.bar(
-    figsize=(12, 5)
+# Compare model performance
+results.plot.bar(
+    x="Model", y=["Precision", "Recall", "F1"], figsize=(12, 5)
 )
-plt.title("Baseline versus Tuned Model Performance")
+plt.title("Model Performance Comparison")
 plt.ylabel("Score")
 plt.ylim(0, 1)
+plt.xticks(rotation=25, ha="right")
 plt.tight_layout()
 plt.show()
 
