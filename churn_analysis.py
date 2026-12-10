@@ -602,7 +602,7 @@ for name, settings in experiments.items():
 tuning_results = pd.DataFrame(tuning_rows)
 
 print("\nHYPERPARAMETER TUNING SUMMARY")
-display(tuning_results)
+display(tuning_results.round(4))
 
 # Select among tuned candidates BEFORE test evaluation.
 selected_name = tuning_results.loc[
