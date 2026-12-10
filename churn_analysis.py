@@ -467,25 +467,11 @@ print(
     "values after numeric conversion. These will be imputed."
 )
 
+# Summarise churn rates by customer category
 for column in segment_columns:
-    summary = (
-        eda.groupby(column)["Churn"]
-        .agg(["mean", "size"])
-        .sort_values("mean", ascending=False)
-    )
-
-    highest = summary.iloc[0]
-    lowest = summary.iloc[-1]
-
-    print(
-        f"\n{column}: '{summary.index[0]}' has the highest "
-        f"training churn rate ({highest['mean']:.2%}, "
-        f"n={int(highest['size'])}); '{summary.index[-1]}' "
-        f"has the lowest ({lowest['mean']:.2%}, "
-        f"n={int(lowest['size'])})."
-    )
-
-print("\nMean numerical attributes by churn:")
+    print(f"\nChurn rates by {column} (%):")
+    rates = eda.groupby(column)["Churn"].mean() * 100
+    display(rates.sort_values(ascending=False).round(2))
 display(eda.groupby("Churn")[numeric].mean().round(2))
 
 print(
