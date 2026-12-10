@@ -580,15 +580,12 @@ for name, settings in experiments.items():
     fitted_models[f"{name} - Baseline"] = pipeline.fit(X_train, y_train)
 
     # Tuned model: all preprocessing is fitted within CV folds.
+    # Find the best model parameters
     search = GridSearchCV(
-        estimator=pipeline,
-        param_grid=settings["parameters"],
-        scoring="f1",
-        cv=cv,
-        n_jobs=-1,
+        pipeline, settings["parameters"],
+        scoring="f1", cv=cv, n_jobs=-1,
         error_score="raise"
     )
-
     search.fit(X_train, y_train)
 
     fitted_models[f"{name} - Tuned"] = search.best_estimator_
