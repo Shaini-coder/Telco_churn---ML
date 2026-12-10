@@ -671,20 +671,17 @@ plt.show()
 
 print("\nMODEL COMPARISON")
 
+comparison = []
+
 for name in experiments:
-    baseline = results.loc[
-        results["Model"] == f"{name} - Baseline"
-    ].iloc[0]
+    baseline = results.loc[results["Model"] == f"{name} - Baseline", "F1"].iloc[0]
+    tuned = results.loc[results["Model"] == f"{name} - Tuned", "F1"].iloc[0]
 
-    tuned = results.loc[
-        results["Model"] == f"{name} - Tuned"
-    ].iloc[0]
+    comparison.append([name, baseline, tuned, tuned - baseline])
 
-    print(
-        f"{name}: baseline test F1 = {baseline['F1']:.4f}; "
-        f"tuned test F1 = {tuned['F1']:.4f}; "
-        f"change = {tuned['F1'] - baseline['F1']:+.4f}"
-    )
+display(pd.DataFrame(comparison, columns=[
+    "Model", "Baseline F1", "Tuned F1", "Improvement"
+]).round(4))
 
 selected_result = results.loc[
     results["Model"] == f"{selected_name} - Tuned"
