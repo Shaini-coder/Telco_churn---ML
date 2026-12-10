@@ -604,13 +604,11 @@ tuning_results = pd.DataFrame(tuning_rows)
 print("\nHYPERPARAMETER TUNING SUMMARY")
 display(tuning_results.round(4))
 
-# Select among tuned candidates BEFORE test evaluation.
-selected_name = tuning_results.loc[
-    tuning_results["Best CV F1"].idxmax(), "Model"
-]
+# Select the best model using cross-validation
+best_index = tuning_results["Best CV F1"].idxmax()
+selected_name = tuning_results.loc[best_index, "Model"]
 
-print("\nSelected using training CV:", selected_name)
-
+print("\nBest model based on CV F1:", selected_name)
 
 # ============================================================
 # TASK 2 — FINAL TEST EVALUATION
