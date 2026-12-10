@@ -683,74 +683,28 @@ print(
 # These are notes to adapt for your written report.
 # ============================================================
 
+# TASK 3 — AI ETHICS AND POST-DEPLOYMENT
+
 print("""
-TASK 3: AI ETHICS DURING DEVELOPMENT
+AI Ethics:
+- Protect customer privacy and confidential information.
+- Prevent data leakage during model development.
+- Evaluate fairness across customer groups before deployment.
+- Ensure transparency in model predictions and evaluation.
+- Use predictions responsibly to support customer retention.
 
-1. Privacy:
-   Customer IDs were excluded from model inputs. Real customer
-   data would also require access controls, minimization,
-   secure storage and an appropriate lawful purpose.
+Post-deployment Strategies:
+- Monitor data changes and model performance.
+- Review prediction errors, fairness and customer feedback.
+- Retrain and validate models when necessary.
+- Provide human oversight and rollback options.
 
-2. Reliable evaluation:
-   The test set was separated before feature exploration.
-   Imputation, encoding and scaling were learned inside training
-   folds through a pipeline, preventing preprocessing leakage.
-
-3. Fairness:
-   This simplified experiment retains demographic attributes.
-   A subgroup fairness audit was NOT implemented. Before
-   deployment, compare error rates across demographic groups,
-   examine proxy variables and assess whether demographic
-   predictors are justified. Removing them alone cannot
-   guarantee fairness.
-
-4. Transparency:
-   Hyperparameters, evaluation metrics and model errors are
-   reported. Observed associations are not treated as causes.
-
-5. Responsible use:
-   Predictions should support voluntary customer assistance.
-   They should not be used to punish customers or unfairly
-   restrict access to services.
-
-
-POST-DEPLOYMENT STRATEGIES
-
-1. Validate on recent customers with a clearly defined future
-   churn prediction window and features available at scoring time.
-
-2. Select the decision threshold using validation data,
-   outreach costs and staff capacity.
-
-3. Monitor missing values, new categories and changes in
-   customer characteristics.
-
-4. Once actual outcomes become available, monitor precision,
-   recall, F1, ranking performance and probability calibration.
-
-5. Review subgroup errors, customer complaints and the
-   distribution of retention benefits.
-
-6. Provide human review and a way to correct inaccurate data.
-
-7. Retrain using reviewed data, validate updates and retain
-   a previous model for rollback.
-
-8. Use controlled experiments to check whether retention
-   offers actually reduce churn. Predicting churn does not
-   prove that an intervention will prevent it.
-
-
-LIMITATIONS
-
-- A single random train/test split was used.
-- Hyperparameter searches were limited.
-- No external or temporal validation was performed.
-- No fairness audit or probability calibration was performed.
-- The experiment does not establish causal relationships.
-- Results do not establish production readiness.
+Limitations:
+- Only one dataset and train-test split were used.
+- Hyperparameter tuning was limited.
+- External validation and fairness auditing were not performed.
+- Correlation does not establish causation.
 """)
-
 
 # ============================================================
 # SAVE THE MAIN TABLES
