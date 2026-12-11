@@ -88,7 +88,7 @@ print("Dataset shape:", df.shape)
 display(df.head())
 df.info()
 
-# Dataset metadata and missing value analysis
+# Dataset metadata and missing values
 metadata = pd.DataFrame({
     "Data type": df.dtypes.astype(str),
     "Missing values": df.isna().sum(),
@@ -99,35 +99,15 @@ metadata = pd.DataFrame({
 print("\nDataset metadata:")
 display(metadata.round(2))
 
-# Display columns containing missing values
-missing_summary = metadata[metadata["Missing values"] > 0]
+print("\nColumns with missing values:")
+display(metadata[metadata["Missing values"] > 0].round(2))
 
-print("\nMissing value summary:")
-
-if missing_summary.empty:
-    print("No missing values found.")
-else:
-    display(missing_summary.round(2))
 # Check for duplicate records
-duplicate_rows = df.duplicated().sum()
-duplicate_ids = df["customerID"].duplicated().sum()
+print("\nDuplicate rows:", df.duplicated().sum())
+print("Repeated customer IDs:", df["customerID"].duplicated().sum())
 
-print("\nDuplicate record analysis:")
-print("Duplicate rows:", duplicate_rows)
-print("Repeated customer IDs:", duplicate_ids)
+assert df["customerID"].is_unique, "Repeated customer IDs found."
 
-if duplicate_rows == 0 and duplicate_ids == 0:
-    print("No duplicate records found.")
-else:
-    print("Duplicate records detected.")
-
-    if duplicate_rows > 0:
-        display(df[df.duplicated(keep=False)])
-
-    if duplicate_ids > 0:
-        print("\nRecords with repeated customer IDs:")
-        display(df[df["customerID"].duplicated(keep=False)])
-assert df["customerID"].is_unique, "Inspect repeated customers before splitting."
 # Validate target labels
 assert set(df["Churn"].unique()) == {"Yes", "No"}, "Invalid churn labels."
 
