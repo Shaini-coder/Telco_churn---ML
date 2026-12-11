@@ -61,57 +61,27 @@ except Exception as error:
 # TotalCharges contains text; blank values become missing.
 # Validate required dataset columns
 required_columns = [
-    "customerID",
-    "Churn",
-    "tenure",
-    "MonthlyCharges",
-    "TotalCharges",
-    "Contract",
-    "InternetService",
-    "PaymentMethod"
+    "customerID", "Churn", "tenure", "MonthlyCharges",
+    "TotalCharges", "Contract", "InternetService", "PaymentMethod"
 ]
 
-missing_columns = [
-    column for column in required_columns
-    if column not in df.columns
-]
-
-print("\nDataset validation:")
+missing_columns = [col for col in required_columns if col not in df.columns]
 
 if missing_columns:
     raise ValueError(f"Missing required columns: {missing_columns}")
-else:
-    print("All required columns are available.")
-# Check blank values before numerical conversion
+
+# Convert TotalCharges to numerical values
 blank_charges = df["TotalCharges"].astype(str).str.strip().eq("").sum()
-missing_before = df["TotalCharges"].isna().sum()
+df["TotalCharges"] = pd.to_numeric(df["TotalCharges"], errors="coerce")
 
-print("\nTotalCharges conversion:")
-print("Blank values before conversion:", blank_charges)
+print("Blank TotalCharges values:", blank_charges)
+print("Missing TotalCharges values:", df["TotalCharges"].isna().sum())
 
-# Convert TotalCharges into a numerical data type
-df["TotalCharges"] = pd.to_numeric(
-    df["TotalCharges"], errors="coerce"
-)
-
-# Check missing values after conversion
-missing_after = df["TotalCharges"].isna().sum()
-
-print("Missing values after conversion:", missing_after)
-print("New missing values:", missing_after - missing_before)
-print("Updated data type:", df["TotalCharges"].dtype)
-# Validate numerical feature values
+# Validate numerical features
 numerical_columns = ["tenure", "MonthlyCharges", "TotalCharges"]
 
-print("\nNumerical data validation:")
-
-for column in numerical_columns:
-    negative_count = (df[column] < 0).sum()
-
-    print(f"{column}: {negative_count} negative values")
-
-    if negative_count > 0:
-        print(f"Warning: Invalid values found in {column}")
+print("\nNegative values:")
+print((df[numerical_columns] < 0).sum())
 
 # Dataset overview
 print("Dataset shape:", df.shape)
