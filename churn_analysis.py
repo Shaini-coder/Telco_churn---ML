@@ -329,34 +329,33 @@ def make_preprocessor(scale=True):
 # Experimental settings: BASELINE versus TUNED
 # ============================================================
 
+# Model configurations and hyperparameter grids
 experiments = {
-"KNN": {
-    "model": KNeighborsClassifier(n_neighbors=5),
-    "scale": True,
-    "parameters": {
-        "model__n_neighbors": [5, 15, 25],  # Neighbour count
-        "model__weights": ["uniform", "distance"]  # Voting weights
+    "KNN": {
+        "model": KNeighborsClassifier(n_neighbors=5),
+        "scale": True,
+        "parameters": {
+            "model__n_neighbors": [5, 15, 25],
+            "model__weights": ["uniform", "distance"]
+        }
+    },
+    "Logistic Regression": {
+        "model": LogisticRegression(max_iter=3000, random_state=SEED),
+        "scale": True,
+        "parameters": {
+            "model__C": [0.1, 1, 10],
+            "model__class_weight": [None, "balanced"]
+        }
+    },
+    "Random Forest": {
+        "model": RandomForestClassifier(n_estimators=100, random_state=SEED),
+        "scale": False,
+        "parameters": {
+            "model__n_estimators": [100, 200],
+            "model__max_depth": [None, 10],
+            "model__min_samples_leaf": [1, 5]
+        }
     }
-},
-
-"Logistic Regression": {
-    "model": LogisticRegression(max_iter=3000, random_state=SEED),
-    "scale": True,
-    "parameters": {
-        "model__C": [0.1, 1, 10],
-        "model__class_weight": [None, "balanced"]
-    }
-},
-
-"Random Forest": {
-    "model": RandomForestClassifier(n_estimators=100, random_state=SEED),
-    "scale": False,
-    "parameters": {
-        "model__n_estimators": [100, 200],
-        "model__max_depth": [None, 10],
-        "model__min_samples_leaf": [1, 5]
-    }
-}
 }
 
 # Five-fold stratified cross-validation
@@ -378,15 +377,13 @@ for name, settings in experiments.items():
         ("model", settings["model"])
     ])
 
-    # Train and store the baseline model
+    # Baseline model
     fitted_models[f"{name} - Baseline"] = pipeline.fit(X_train, y_train)
 
-    # Tuned model: all preprocessing is fitted within CV folds.
-    # Find the best model parameters
+    # Hyperparameter tuning
     search = GridSearchCV(
         pipeline, settings["parameters"],
-        scoring="f1", cv=cv, n_jobs=-1,
-        error_score="raise"
+        scoring="f1", cv=cv, n_jobs=-1, error_score="raise"
     )
     search.fit(X_train, y_train)
 
@@ -397,11 +394,6 @@ for name, settings in experiments.items():
         "Best CV F1": search.best_score_,
         "Best parameters": str(search.best_params_)
     })
-
-    print("Best parameters:", search.best_params_)
-    print("Best cross-validation F1:", round(search.best_score_, 4))
-
-tuning_results = pd.DataFrame(tuning_rows)
 
 print("\nHYPERPARAMETER TUNING SUMMARY")
 display(tuning_results.round(4))
