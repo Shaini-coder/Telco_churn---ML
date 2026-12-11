@@ -111,54 +111,26 @@ assert df["customerID"].is_unique, "Repeated customer IDs found."
 # Validate target labels
 assert set(df["Churn"].unique()) == {"Yes", "No"}, "Invalid churn labels."
 
+# Class distribution
 class_distribution = pd.DataFrame({
     "Count": df["Churn"].value_counts(),
     "Percentage": df["Churn"].value_counts(normalize=True) * 100
 })
 
-print("\nClass distribution:")
 display(class_distribution.round(2))
 
-# Visualise customer churn distribution
+# Visualise class distribution
 plt.figure(figsize=(7, 5))
+ax = sns.countplot(data=df, x="Churn", order=["No", "Yes"])
 
-ax = sns.countplot(
-    data=df,
-    x="Churn",
-    order=["No", "Yes"]
-)
-
-# Display customer counts above each bar
 for container in ax.containers:
     ax.bar_label(container)
 
 plt.title("Customer Churn Distribution")
-plt.xlabel("Customer Churn Status")
+plt.xlabel("Churn Status")
 plt.ylabel("Number of Customers")
-plt.xticks([0, 1], ["Stayed", "Churned"])
-# Visualise customer churn percentages
-churn_counts = df["Churn"].value_counts().reindex(["No", "Yes"])
-
-plt.figure(figsize=(6, 6))
-
-plt.pie(
-    churn_counts,
-    labels=["Stayed", "Churned"],
-    autopct="%1.1f%%",
-    startangle=90,
-    colors=["lightblue", "lightcoral"]
-)
-
-plt.title("Customer Churn Percentage")
 plt.tight_layout()
 plt.show()
-plt.tight_layout()
-plt.show()
-
-
-# ============================================================
-# SPLIT BEFORE EXPLORING FEATURE–TARGET RELATIONSHIPS
-# ============================================================
 
 X = df.drop(columns=["customerID", "Churn"])
 y = df["Churn"].map({"No": 0, "Yes": 1})
@@ -178,81 +150,47 @@ categorical = [col for col in X.columns if col not in numeric]
 # Combine training features and target for EDA
 eda = pd.concat([X_train, y_train], axis=1)
 
-# Descriptive statistics for numerical features
-print("\nNumerical statistics — training data:")
+# Numerical statistics
+print("\nNumerical statistics:")
 display(eda[numeric].describe().round(2))
 
 # Additional statistical measures
-additional_stats = pd.DataFrame({
-    "Median": eda[numeric].median(),
-    "Variance": eda[numeric].var(),
-    "Skewness": eda[numeric].skew(),
-    "Range": eda[numeric].max() - eda[numeric].min()
-})
+print("\nAdditional statistics:")
+display(eda[numeric].agg(["median", "var", "skew"]).round(2))
 
-print("\nAdditional numerical statistics:")
-display(additional_stats.round(2))
-
-# Summary of categorical features
+# Categorical statistics
 print("\nCategorical statistics:")
-display(eda[categorical].describe().T)
-
+display(eda[categorical].astype(str).describe().T)
 
 # ============================================================
 # TASK 1 — VISUALIZATIONS
 # ============================================================
 
-# Numerical distributions
+# Numerical distributions by churn
 fig, axes = plt.subplots(1, 3, figsize=(15, 4))
 
 for column, ax in zip(numeric, axes):
-    sns.histplot(
-        data=eda,
-        x=column,
-        hue="Churn",
-        bins=25,
-        element="step",
-        stat="density",
-        common_norm=False,
-        ax=ax
-    )
+    sns.histplot(data=eda, x=column, hue="Churn",
+                 bins=25, stat="density", common_norm=False, ax=ax)
     ax.set_title(f"{column} by Churn")
 
 plt.tight_layout()
 plt.show()
 
-# Numerical boxplots
+# Numerical boxplots by churn
 fig, axes = plt.subplots(1, 3, figsize=(15, 4))
 
 for column, ax in zip(numeric, axes):
     sns.boxplot(data=eda, x="Churn", y=column, ax=ax)
-    ax.set_title(f"{column}: Stay (0) vs Churn (1)")
+    ax.set_title(f"{column} by Churn")
 
 plt.tight_layout()
 plt.show()
+
 # Gender and churn analysis
-gender_churn = eda.groupby("gender")["Churn"].mean() * 100
-
 print("\nChurn percentage by gender:")
-display(gender_churn.round(2))
+display((eda.groupby("gender")["Churn"].mean() * 100).round(2))
 
-# Visualise churn rate by gender
-plt.figure(figsize=(7, 5))
-
-ax = sns.barplot(
-    x=gender_churn.index,
-    y=gender_churn.values,
-    color="skyblue"
-)
-
-ax.bar_label(ax.containers[0], fmt="%.2f%%")
-
-plt.title("Customer Churn Rate by Gender")
-plt.xlabel("Gender")
-plt.ylabel("Churn Rate (%)")
-plt.ylim(0, 100)
-plt.tight_layout()
-plt.show()
 # Contract type and churn analysis
 contract_summary = eda.groupby("Contract")["Churn"].agg(
     Total_Customers="size",
@@ -260,47 +198,27 @@ contract_summary = eda.groupby("Contract")["Churn"].agg(
     Churn_Rate="mean"
 )
 
-# Convert churn rate into percentage
-contract_summary["Churn_Rate"] = (
-    contract_summary["Churn_Rate"] * 100
-)
-
-# Sort contract types by churn rate
-contract_summary = contract_summary.sort_values(
-    "Churn_Rate", ascending=False
-)
+contract_summary["Churn_Rate"] *= 100
 
 print("\nContract type and churn analysis:")
-display(contract_summary.round(2))
+display(contract_summary.sort_values("Churn_Rate", ascending=False).round(2))
+
 # Customer tenure and churn analysis
 tenure_groups = pd.cut(
     eda["tenure"],
     bins=[-1, 12, 24, 48, float("inf")],
-    labels=["0-12 Months", "13-24 Months",
-            "25-48 Months", "49+ Months"]
+    labels=["0-12 Months", "13-24 Months", "25-48 Months", "49+ Months"]
 )
 
-tenure_summary = eda.groupby(
-    tenure_groups, observed=True
-)["Churn"].agg(
-    Total_Customers="size",
-    Churn_Rate="mean"
+tenure_summary = eda.groupby(tenure_groups, observed=True)["Churn"].agg(
+    Total_Customers="size", Churn_Rate="mean"
 )
 
 tenure_summary["Churn_Rate"] *= 100
-
-print("\nCustomer tenure and churn analysis:")
 display(tenure_summary.round(2))
 
-# Visualise churn rate by tenure group
-plt.figure(figsize=(8, 5))
-
-ax = tenure_summary["Churn_Rate"].plot.bar(
-    color="skyblue"
-)
-
+ax = tenure_summary["Churn_Rate"].plot.bar(figsize=(8, 5), color="skyblue")
 ax.bar_label(ax.containers[0], fmt="%.2f%%")
-
 plt.title("Customer Churn Rate by Tenure")
 plt.xlabel("Tenure Group")
 plt.ylabel("Churn Rate (%)")
@@ -308,6 +226,7 @@ plt.ylim(0, 100)
 plt.xticks(rotation=0)
 plt.tight_layout()
 plt.show()
+
 # Monthly charges and churn analysis
 charge_groups = pd.cut(
     eda["MonthlyCharges"],
