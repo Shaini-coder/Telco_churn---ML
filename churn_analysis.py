@@ -395,6 +395,7 @@ for name, settings in experiments.items():
         "Best parameters": str(search.best_params_)
     })
 
+tuning_results = pd.DataFrame(tuning_rows)
 print("\nHYPERPARAMETER TUNING SUMMARY")
 display(tuning_results.round(4))
 
@@ -486,19 +487,8 @@ display(pd.DataFrame(comparison, columns=[
 print("\nSelected model:", selected_name)
 display(results[results["Model"] == f"{selected_name} - Tuned"].round(4))
 
-
-# ============================================================
-# TASK 3 — ETHICS AND POST-DEPLOYMENT DISCUSSION
-# These are notes to adapt for your written report.
-# ============================================================
-
 # TASK 3 — AI ETHICS
-# AI ethics, post-deployment strategies, limitations and
-# future enhancements are discussed in the coursework report.
-
-# ============================================================
-# SAVE THE MAIN TABLES
-# ============================================================
+# Ethics and post-deployment strategies are discussed in the report.
 
 # SAVE RESULTS
 os.makedirs("results", exist_ok=True)
@@ -509,12 +499,3 @@ metadata.to_csv("results/dataset_metadata.csv")
 
 print("\nAnalysis completed. Results saved in the results folder.")
 
-# Save results in a separate folder
-os.makedirs("results", exist_ok=True)
-
-results.to_csv("results/model_comparison.csv", index=False)
-tuning_results.to_csv("results/best_parameters.csv", index=False)
-metadata.to_csv("results/dataset_metadata.csv")
-
-print("\nAnalysis completed successfully.")
-print("Output files saved in the results folder.")
