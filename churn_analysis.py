@@ -492,32 +492,22 @@ display(results[results["Model"] == f"{selected_name} - Tuned"].round(4))
 # These are notes to adapt for your written report.
 # ============================================================
 
-# TASK 3 — AI ETHICS AND POST-DEPLOYMENT
-
-print("""
-AI Ethics:
-- Protect customer privacy and confidential information.
-- Prevent data leakage during model development.
-- Evaluate fairness across customer groups before deployment.
-- Ensure transparency in model predictions and evaluation.
-- Use predictions responsibly to support customer retention.
-
-Post-deployment Strategies:
-- Monitor data changes and model performance.
-- Review prediction errors, fairness and customer feedback.
-- Retrain and validate models when necessary.
-- Provide human oversight and rollback options.
-
-Limitations:
-- Only one dataset and train-test split were used.
-- Hyperparameter tuning was limited.
-- External validation and fairness auditing were not performed.
-- Correlation does not establish causation.
-""")
+# TASK 3 — AI ETHICS
+# AI ethics, post-deployment strategies, limitations and
+# future enhancements are discussed in the coursework report.
 
 # ============================================================
 # SAVE THE MAIN TABLES
 # ============================================================
+
+# SAVE RESULTS
+os.makedirs("results", exist_ok=True)
+
+results.to_csv("results/model_comparison.csv", index=False)
+tuning_results.to_csv("results/best_parameters.csv", index=False)
+metadata.to_csv("results/dataset_metadata.csv")
+
+print("\nAnalysis completed. Results saved in the results folder.")
 
 # Save results in a separate folder
 os.makedirs("results", exist_ok=True)
