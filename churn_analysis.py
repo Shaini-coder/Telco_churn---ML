@@ -422,11 +422,13 @@ def evaluate_model(name, model):
         "ROC-AUC": roc_auc_score(y_test, probabilities),
         "Average precision": average_precision_score(y_test, probabilities)
     }
-# Majority-class reference model
+
+
+# Majority-class reference
 dummy = DummyClassifier(strategy="prior").fit(X_train, y_train)
 result_rows = [evaluate_model("Dummy reference", dummy)]
 
-# Confusion matrices for all models
+# Evaluate models and display confusion matrices
 fig, axes = plt.subplots(2, 3, figsize=(15, 9))
 
 for (name, model), ax in zip(fitted_models.items(), axes.flat):
@@ -434,8 +436,7 @@ for (name, model), ax in zip(fitted_models.items(), axes.flat):
 
     ConfusionMatrixDisplay.from_predictions(
         y_test, model.predict(X_test),
-        display_labels=["Stay", "Churn"],
-        colorbar=False, ax=ax
+        display_labels=["Stay", "Churn"], colorbar=False, ax=ax
     )
     ax.set_title(name)
 
@@ -443,8 +444,7 @@ plt.tight_layout()
 plt.show()
 
 results = pd.DataFrame(result_rows)
-
-print("\nFINAL TEST RESULTS")
+print("\nFinal test results:")
 display(results.round(4))
 
 # Compare model performance
@@ -463,32 +463,28 @@ plt.show()
 # TASK 2 — RESULTS DISCUSSION
 # ============================================================
 
-print("\nMODEL COMPARISON")
-
+# Compare baseline and tuned F1 scores
 comparison = []
 
 for name in experiments:
-    baseline = results.loc[results["Model"] == f"{name} - Baseline", "F1"].iloc[0]
-    tuned = results.loc[results["Model"] == f"{name} - Tuned", "F1"].iloc[0]
+    baseline = results.loc[
+        results["Model"] == f"{name} - Baseline", "F1"
+    ].iloc[0]
+
+    tuned = results.loc[
+        results["Model"] == f"{name} - Tuned", "F1"
+    ].iloc[0]
 
     comparison.append([name, baseline, tuned, tuned - baseline])
 
+print("\nBaseline vs Tuned:")
 display(pd.DataFrame(comparison, columns=[
     "Model", "Baseline F1", "Tuned F1", "Improvement"
 ]).round(4))
 
-# Display the selected model's performance
-selected_result = results[results["Model"] == f"{selected_name} - Tuned"]
-
-print("\nSelected model performance:")
-display(selected_result.round(4))
-
-print(
-    "\nTuning does not guarantee improvement on unseen data. "
-    "F1 balances precision and recall, while ROC-AUC and average "
-    "precision assess ranking. Accuracy alone is insufficient "
-    "when the classes are imbalanced."
-)
+# Selected model performance
+print("\nSelected model:", selected_name)
+display(results[results["Model"] == f"{selected_name} - Tuned"].round(4))
 
 
 # ============================================================
