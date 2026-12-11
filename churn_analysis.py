@@ -1,20 +1,6 @@
-# ============================================================
 # TELCO CUSTOMER CHURN CLASSIFICATION
-# Machine Learning Project - Tasks 1, 2 and 3
-# ============================================================
-
-# Project Introduction:
-# This project uses machine learning to predict whether a
-# telecommunications customer is likely to leave the company.
-
-# Project Objectives:
-# 1. Explore and understand the customer dataset.
-# 2. Clean and preprocess customer information.
-# 3. Train KNN, Logistic Regression and Random Forest models.
-# 4. Evaluate and compare classification model performance.
-# 5. Discuss AI ethics and post-deployment strategies.
-
-# Dataset: IBM Telco Customer Churn Dataset
+# Predict customer churn using KNN, Logistic Regression and Random Forest.
+# Dataset: IBM Telco Customer Churn
 # Data handling
 import os
 import pandas as pd
@@ -127,20 +113,9 @@ for column in numerical_columns:
     if negative_count > 0:
         print(f"Warning: Invalid values found in {column}")
 
-print("\nTASK 1: DATASET OVERVIEW")
-print("Rows:", df.shape[0])
-print("Columns:", df.shape[1])
-
-# Display the first five records
-print("\nFirst five records:")
+# Dataset overview
+print("Dataset shape:", df.shape)
 display(df.head())
-
-# Display all column names
-print("\nDataset column names:")
-print(df.columns.tolist())
-
-# Display detailed dataset information
-print("\nDataset information:")
 df.info()
 
 # Dataset metadata and missing value analysis
