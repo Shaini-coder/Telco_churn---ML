@@ -235,28 +235,17 @@ charge_groups = pd.cut(
     include_lowest=True
 )
 
-charge_summary = eda.groupby(
-    charge_groups, observed=True
-)["Churn"].agg(
+charge_summary = eda.groupby(charge_groups, observed=True)["Churn"].agg(
     Total_Customers="size",
     Churned_Customers="sum",
     Churn_Rate="mean"
 )
 
 charge_summary["Churn_Rate"] *= 100
-
-print("\nMonthly charges and churn analysis:")
 display(charge_summary.round(2))
 
-# Visualise churn rate by monthly charges
-plt.figure(figsize=(8, 5))
-
-ax = charge_summary["Churn_Rate"].plot.bar(
-    color="lightgreen"
-)
-
+ax = charge_summary["Churn_Rate"].plot.bar(figsize=(8, 5), color="lightgreen")
 ax.bar_label(ax.containers[0], fmt="%.2f%%")
-
 plt.title("Customer Churn Rate by Monthly Charges")
 plt.xlabel("Monthly Charges Group")
 plt.ylabel("Churn Rate (%)")
@@ -264,7 +253,7 @@ plt.ylim(0, 100)
 plt.xticks(rotation=0)
 plt.tight_layout()
 plt.show()
-# Segment churn rates
+
 # Categorical churn analysis
 segment_columns = ["gender", "Contract", "InternetService", "PaymentMethod"]
 
@@ -272,6 +261,9 @@ plt.figure(figsize=(12, 8))
 
 for i, column in enumerate(segment_columns):
     rates = eda.groupby(column)["Churn"].mean() * 100
+
+    print(f"\nChurn rates by {column} (%):")
+    display(rates.sort_values(ascending=False).round(2))
 
     plt.subplot(2, 2, i + 1)
     plt.bar(rates.index, rates.values)
@@ -297,41 +289,25 @@ plt.show()
 
 print("\nEDA INSIGHTS")
 
-print(
-    f"Overall churn prevalence: {y.mean():.2%}. "
-    "Class imbalance means accuracy alone may be misleading."
-)
+print(f"Overall churn prevalence: {y.mean():.2%}")
+print("Missing TotalCharges values:", df["TotalCharges"].isna().sum())
 
-print(
-    f"TotalCharges has {df['TotalCharges'].isna().sum()} missing "
-    "values after numeric conversion. These will be imputed."
-)
-
-# Summarise churn rates by customer category
-for column in segment_columns:
-    print(f"\nChurn rates by {column} (%):")
-    rates = eda.groupby(column)["Churn"].mean() * 100
-    display(rates.sort_values(ascending=False).round(2))
+# Compare numerical features by churn status
 display(eda.groupby("Churn")[numeric].mean().round(2))
-
-print(
-    "\nThese findings show associations, not proof that an "
-    "attribute causes churn."
-)
 
 
 # ============================================================
 # TASK 2 — PREPROCESSING
 # ============================================================
-# Missing value handling summary
-print("\nMissing value handling - Training data:")
+# Missing value summary
+print("\nTraining data missing values:")
+display(X_train[numeric].isna().sum())
 
-imputation_summary = pd.DataFrame({
-    "Missing values": X_train[numeric].isna().sum(),
-    "Median replacement": X_train[numeric].median()
-})
+print("\nMedian replacement values:")
+display(X_train[numeric].median().round(2))
 
-display(imputation_summary.round(2))
+
+# Data preprocessing
 def make_preprocessor(scale=True):
     numerical_steps = [("imputer", SimpleImputer(strategy="median"))]
 
