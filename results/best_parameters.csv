@@ -1,0 +1,4 @@
+Model,Best CV F1,Best parameters
+KNN,0.6003412214753355,"{'model__n_neighbors': 25, 'model__weights': 'uniform'}"
+Logistic Regression,0.628940360717591,"{'model__C': 0.1, 'model__class_weight': 'balanced'}"
+Random Forest,0.5801724770456507,"{'model__max_depth': 10, 'model__min_samples_leaf': 5, 'model__n_estimators': 200}"
