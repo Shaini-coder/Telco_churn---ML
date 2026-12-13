@@ -1,29 +1,48 @@
-# Telco Customer Churn Prediction
+
+# Telco Customer Churn Classification
 
 ## Project Overview
 
-This machine learning project predicts whether a telecommunications customer will discontinue their service using the IBM Telco Customer Churn dataset.
+This project uses machine learning to predict customer churn using the IBM Telco Customer Churn dataset.
 
-## Dataset
-
-- 7,043 customer records
-- 21 attributes
-- Target variable: Churn (Yes or No)
-
-## Machine Learning Models
+Three classification algorithms are implemented and compared:
 
 - K-Nearest Neighbours (KNN)
 - Logistic Regression
 - Random Forest
 
-## Methodology
+## Project Structure
 
-- Exploratory Data Analysis
-- Data cleaning and preprocessing
-- Stratified training and testing split (80:20)
-- Baseline model training
-- Hyperparameter tuning using GridSearchCV
-- Model evaluation and comparison
+- `data_analysis.py` - Dataset loading, cleaning and exploratory data analysis.
+- `model_training.py` - Data preprocessing, model training and hyperparameter tuning.
+- `evaluation.py` - Model evaluation, performance comparison and saving results.
+- `results/` - Generated experimental results.
+- `requirements.txt` - Required Python libraries.
+
+## Dataset
+
+The IBM Telco Customer Churn dataset is loaded directly from the public IBM GitHub repository.
+
+## Installation
+
+Install the required libraries:
+
+```bash
+pip install -r requirements.txt
+```
+
+## Execution
+
+Run the following command to execute the complete workflow:
+
+```bash
+python evaluation.py
+```
+
+## Experimental Settings
+
+- Setting 1: Baseline models
+- Setting 2: Hyperparameter-tuned models
 
 ## Evaluation Metrics
 
@@ -36,32 +55,6 @@ This machine learning project predicts whether a telecommunications customer wil
 
 ## Results
 
-Tuned Logistic Regression was selected based on cross-validation F1-score and achieved a test F1-score of 0.6176.
+Tuned Logistic Regression was selected based on its cross-validation F1-score and achieved a test F1-score of 0.6176.
 
-## Installation
-
-Install the required libraries:
-
-`pip install -r requirements.txt`
-
-## Execution
-
-Run the Python implementation:
-
-`python churn_analysis.py`
-
-An internet connection is required to load the dataset.
-
-## Output Files
-
-The experimental results are saved in the results folder:
-
-- best_parameters.csv
-- dataset_metadata.csv
-- model_comparison.csv
-
-## Author
-
-Shaini Sathiyathas
-
-Machine Learning Coursework
+The experimental results are saved in the `results/` folder.
