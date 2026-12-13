@@ -1,4 +1,5 @@
 .venv/
+.venv_new/
 .idea/
 __pycache__/
 .ipynb_checkpoints/
