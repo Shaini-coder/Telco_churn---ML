@@ -58,7 +58,6 @@ except Exception as error:
     print("Unable to load the dataset:", error)
     raise
 
-# TotalCharges contains text; blank values become missing.
 # Validate required dataset columns
 required_columns = [
     "customerID", "Churn", "tenure", "MonthlyCharges",
@@ -284,7 +283,7 @@ plt.show()
 
 
 # ============================================================
-# TASK 1 — MEASURED INSIGHTS FOR YOUR REPORT
+# TASK 1 — EDA INSIGHTS
 # ============================================================
 
 print("\nEDA INSIGHTS")
@@ -407,7 +406,6 @@ print("\nBest model based on CV F1:", selected_name)
 
 # ============================================================
 # TASK 2 — FINAL TEST EVALUATION
-# Do not retune models based on these results.
 # ============================================================
 
 def evaluate_model(name, model):
