@@ -11,13 +11,16 @@ Three classification algorithms are implemented and compared:
 - Logistic Regression
 - Random Forest
 
+
 ## Project Structure
 
-- `data_analysis.py` - Dataset loading, cleaning and exploratory data analysis.
-- `model_training.py` - Data preprocessing, model training and hyperparameter tuning.
-- `evaluation.py` - Model evaluation, performance comparison and saving results.
+- `src/data_analysis.py` - Dataset loading, cleaning and exploratory data analysis.
+- `src/model_training.py` - Data preprocessing, model training and hyperparameter tuning.
+- `src/evaluation.py` - Model evaluation, performance comparison and saving results.
+- `trained_models/` - Saved tuned classification models.
 - `results/` - Generated experimental results.
 - `requirements.txt` - Required Python libraries.
+
 
 ## Dataset
 
@@ -31,13 +34,18 @@ Install the required libraries:
 pip install -r requirements.txt
 ```
 
+
+
 ## Execution
 
-Run the following command to execute the complete workflow:
+Run the following command from the main project directory:
 
 ```bash
-python evaluation.py
+python src/evaluation.py
 ```
+
+This executes the complete data analysis, model training and evaluation workflow.
+
 
 ## Experimental Settings
 

@@ -1,6 +1,7 @@
 # TELCO CUSTOMER CHURN CLASSIFICATION
 # TASK 2 - MODEL TRAINING AND TUNING
-
+import os
+import joblib
 from data_analysis import (
     X_train, y_train, numeric, categorical, SEED
 )
@@ -127,3 +128,22 @@ selected_name = tuning_results.loc[best_index, "Model"]
 
 print("\nBest model based on CV F1:", selected_name)
 
+# Save trained models
+os.makedirs("trained_models", exist_ok=True)
+
+joblib.dump(
+    fitted_models["KNN - Tuned"],
+    "trained_models/tuned_knn.joblib"
+)
+
+joblib.dump(
+    fitted_models["Logistic Regression - Tuned"],
+    "trained_models/tuned_logistic_regression.joblib"
+)
+
+joblib.dump(
+    fitted_models["Random Forest - Tuned"],
+    "trained_models/tuned_random_forest.joblib"
+)
+
+print("\nTrained models saved successfully.")
