@@ -160,24 +160,38 @@ display(eda[categorical].astype(str).describe().T)
 # ============================================================
 # TASK 1 — VISUALIZATIONS
 # ============================================================
+# ============================================================
+# NUMERICAL FEATURE ANALYSIS
+# ============================================================
 
-# Numerical distributions by churn
-fig, axes = plt.subplots(1, 3, figsize=(15, 4))
+fig, axes = plt.subplots(2, 3, figsize=(15, 9))
 
-for column, ax in zip(numeric, axes):
-    sns.histplot(data=eda, x=column, hue="Churn",
-                 bins=25, stat="density", common_norm=False, ax=ax)
-    ax.set_title(f"{column} by Churn")
+for i, column in enumerate(numeric):
 
-plt.tight_layout()
-plt.show()
+    # Histograms
+    sns.histplot(
+        data=eda,
+        x=column,
+        hue="Churn",
+        bins=25,
+        stat="density",
+        common_norm=False,
+        ax=axes[0, i]
+    )
 
-# Numerical boxplots by churn
-fig, axes = plt.subplots(1, 3, figsize=(15, 4))
+    axes[0, i].set_title(f"{column} Distribution")
 
-for column, ax in zip(numeric, axes):
-    sns.boxplot(data=eda, x="Churn", y=column, ax=ax)
-    ax.set_title(f"{column} by Churn")
+    # Boxplots
+    sns.boxplot(
+        data=eda,
+        x="Churn",
+        y=column,
+        ax=axes[1, i]
+    )
+
+    axes[1, i].set_title(f"{column} by Churn")
+
+fig.suptitle("Numerical Feature Analysis", fontsize=16)
 
 plt.tight_layout()
 plt.show()
@@ -212,16 +226,6 @@ tenure_summary = eda.groupby(tenure_groups, observed=True)["Churn"].agg(
 tenure_summary["Churn_Rate"] *= 100
 display(tenure_summary.round(2))
 
-ax = tenure_summary["Churn_Rate"].plot.bar(figsize=(8, 5), color="skyblue")
-ax.bar_label(ax.containers[0], fmt="%.2f%%")
-plt.title("Customer Churn Rate by Tenure")
-plt.xlabel("Tenure Group")
-plt.ylabel("Churn Rate (%)")
-plt.ylim(0, 100)
-plt.xticks(rotation=0)
-plt.tight_layout()
-plt.show()
-
 # Monthly charges and churn analysis
 charge_groups = pd.cut(
     eda["MonthlyCharges"],
@@ -239,13 +243,42 @@ charge_summary = eda.groupby(charge_groups, observed=True)["Churn"].agg(
 charge_summary["Churn_Rate"] *= 100
 display(charge_summary.round(2))
 
-ax = charge_summary["Churn_Rate"].plot.bar(figsize=(8, 5), color="lightgreen")
-ax.bar_label(ax.containers[0], fmt="%.2f%%")
-plt.title("Customer Churn Rate by Monthly Charges")
-plt.xlabel("Monthly Charges Group")
-plt.ylabel("Churn Rate (%)")
-plt.ylim(0, 100)
-plt.xticks(rotation=0)
+# ============================================================
+# CHURN BY TENURE AND MONTHLY CHARGES
+# ============================================================
+
+fig, axes = plt.subplots(1, 2, figsize=(14, 5))
+
+# Churn rate by tenure
+tenure_summary["Churn_Rate"].plot.bar(
+    ax=axes[0], color="skyblue"
+)
+
+axes[0].bar_label(
+    axes[0].containers[0], fmt="%.2f%%"
+)
+
+axes[0].set_title("Customer Churn Rate by Tenure")
+axes[0].set_xlabel("Tenure Group")
+axes[0].set_ylabel("Churn Rate (%)")
+axes[0].set_ylim(0, 100)
+axes[0].tick_params(axis="x", rotation=0)
+
+# Churn rate by monthly charges
+charge_summary["Churn_Rate"].plot.bar(
+    ax=axes[1], color="lightgreen"
+)
+
+axes[1].bar_label(
+    axes[1].containers[0], fmt="%.2f%%"
+)
+
+axes[1].set_title("Customer Churn Rate by Monthly Charges")
+axes[1].set_xlabel("Monthly Charges Group")
+axes[1].set_ylabel("Churn Rate (%)")
+axes[1].set_ylim(0, 100)
+axes[1].tick_params(axis="x", rotation=0)
+
 plt.tight_layout()
 plt.show()
 
