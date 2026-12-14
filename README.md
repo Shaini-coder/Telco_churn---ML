@@ -63,6 +63,7 @@ This executes the complete data analysis, model training and evaluation workflow
 
 ## Results
 
-Tuned Logistic Regression was selected based on its cross-validation F1-score and achieved a test F1-score of 0.6176.
+Tuned Random Forest was selected based on its cross-validation F1-score (0.6351 ± 0.0171) and achieved a test F1-score of 0.6295 and recall of 75.40%. Tuned Logistic Regression performed closely (cross-validation F1-score 0.6288), and the difference between the two models is within one standard deviation.
 
 The experimental results are saved in the `results/` folder.
+
