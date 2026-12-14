@@ -284,38 +284,6 @@ print("\nSelected model:", selected_name)
 display(results[results["Model"] == f"{selected_name} - Tuned"].round(4))
 
 # ============================================================
-# TASK 3 — FAIRNESS AUDIT OF THE SELECTED MODEL
-# ============================================================
-selected_model = fitted_models[f"{selected_name} - Tuned"]
-selected_predictions = selected_model.predict(X_test)
-
-fairness_rows = []
-for column in ["gender", "SeniorCitizen"]:
-    for group in sorted(X_test[column].unique()):
-        mask = (X_test[column] == group).values
-        fairness_rows.append({
-            "Attribute": column,
-            "Group": group,
-            "Customers": mask.sum(),
-            "Actual churn rate": y_test[mask].mean(),
-            "Flag rate": selected_predictions[mask].mean(),
-            "Recall": recall_score(y_test[mask], selected_predictions[mask]),
-            "Precision": precision_score(y_test[mask], selected_predictions[mask])
-        })
-fairness = pd.DataFrame(fairness_rows)
-print("\nFairness audit:")
-display(fairness.round(3))
-
-# Logistic Regression coefficients (transparency)
-lr = fitted_models["Logistic Regression - Tuned"]
-coefficients = pd.Series(
-    lr.named_steps["model"].coef_[0],
-    index=lr.named_steps["preprocessing"].get_feature_names_out()
-).sort_values()
-print("\nStrongest coefficients:")
-display(pd.concat([coefficients.head(5), coefficients.tail(5)]).round(3))
-
-# ============================================================
 # SAVE RESULTS
 # ============================================================
 os.makedirs("results", exist_ok=True)

@@ -64,14 +64,6 @@ df.loc[
 print("Missing TotalCharges after correction:",
       df["TotalCharges"].isna().sum())
 
-# Blank TotalCharges belong to new customers (tenure = 0) who have not been billed yet
-print("Tenure of customers with missing TotalCharges:",
-      df.loc[df["TotalCharges"].isna(), "tenure"].unique())
-df.loc[df["tenure"] == 0, "TotalCharges"] = 0
-
-print("Blank TotalCharges values:", blank_charges)
-print("Missing TotalCharges values:", df["TotalCharges"].isna().sum())
-
 # Validate numerical features
 numerical_columns = ["tenure", "MonthlyCharges", "TotalCharges"]
 
