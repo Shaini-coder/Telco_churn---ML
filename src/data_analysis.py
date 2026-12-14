@@ -51,6 +51,24 @@ if missing_columns:
 blank_charges = df["TotalCharges"].astype(str).str.strip().eq("").sum()
 df["TotalCharges"] = pd.to_numeric(df["TotalCharges"], errors="coerce")
 
+# Check customers with missing TotalCharges
+print("Tenure of customers with missing TotalCharges:",
+      df.loc[df["TotalCharges"].isna(), "tenure"].unique())
+
+# Correct missing charges for customers with zero tenure
+df.loc[
+    (df["tenure"] == 0) & (df["TotalCharges"].isna()),
+    "TotalCharges"
+] = 0
+
+print("Missing TotalCharges after correction:",
+      df["TotalCharges"].isna().sum())
+
+# Blank TotalCharges belong to new customers (tenure = 0) who have not been billed yet
+print("Tenure of customers with missing TotalCharges:",
+      df.loc[df["TotalCharges"].isna(), "tenure"].unique())
+df.loc[df["tenure"] == 0, "TotalCharges"] = 0
+
 print("Blank TotalCharges values:", blank_charges)
 print("Missing TotalCharges values:", df["TotalCharges"].isna().sum())
 
@@ -231,25 +249,46 @@ plt.xticks(rotation=0)
 plt.tight_layout()
 plt.show()
 
-# Categorical churn analysis
-segment_columns = ["gender", "Contract", "InternetService", "PaymentMethod"]
+# ============================================================
+# CATEGORICAL CHURN ANALYSIS
+# ============================================================
 
-plt.figure(figsize=(12, 8))
+# Group 1 - Customer demographics and account details
+group1 = [
+    "gender", "SeniorCitizen", "Partner", "Dependents",
+    "Contract", "PaperlessBilling", "PaymentMethod", "PhoneService"
+]
 
-for i, column in enumerate(segment_columns):
-    rates = eda.groupby(column)["Churn"].mean() * 100
+# Group 2 - Internet and subscribed services
+group2 = [
+    "MultipleLines", "InternetService", "OnlineSecurity",
+    "OnlineBackup", "DeviceProtection", "TechSupport",
+    "StreamingTV", "StreamingMovies"
+]
 
-    print(f"\nChurn rates by {column} (%):")
-    display(rates.sort_values(ascending=False).round(2))
+for columns, title in [
+    (group1, "Customer Demographics and Account Details"),
+    (group2, "Internet and Subscribed Services")
+]:
+    fig, axes = plt.subplots(2, 4, figsize=(18, 9))
 
-    plt.subplot(2, 2, i + 1)
-    plt.bar(rates.index, rates.values)
-    plt.title(f"Churn by {column}")
-    plt.ylabel("Churn Rate (%)")
-    plt.xticks(rotation=20)
+    for column, ax in zip(columns, axes.flat):
+        rates = eda.groupby(column)["Churn"].mean() * 100
 
-plt.tight_layout()
-plt.show()
+        print(f"\nChurn rates by {column} (%):")
+        display(rates.round(2))
+
+        ax.bar(rates.index.astype(str), rates.values,
+               color="steelblue")
+
+        ax.set_title(f"Churn by {column}")
+        ax.set_ylabel("Churn Rate (%)")
+        ax.set_ylim(0, 100)
+        ax.tick_params(axis="x", rotation=25)
+
+    fig.suptitle(title, fontsize=16)
+    plt.tight_layout()
+    plt.show()
 
 # Correlation heatmap
 plt.figure(figsize=(7, 5))

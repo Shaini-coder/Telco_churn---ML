@@ -15,7 +15,9 @@ from sklearn.neighbors import KNeighborsClassifier
 from sklearn.linear_model import LogisticRegression
 from sklearn.ensemble import RandomForestClassifier
 
-from sklearn.model_selection import StratifiedKFold, GridSearchCV
+from sklearn.model_selection import (
+    StratifiedKFold, GridSearchCV, cross_val_score
+)
 import pandas as pd
 from IPython.display import display
 
@@ -58,25 +60,31 @@ experiments = {
         "model": KNeighborsClassifier(n_neighbors=5),
         "scale": True,
         "parameters": {
-            "model__n_neighbors": [5, 15, 25],
-            "model__weights": ["uniform", "distance"]
+            "model__n_neighbors": [5, 15, 25, 35, 51, 75],
+            "model__weights": ["uniform", "distance"],
+            "model__p": [1, 2]
         }
     },
     "Logistic Regression": {
-        "model": LogisticRegression(max_iter=3000, random_state=SEED),
+        "model": LogisticRegression(
+            max_iter=3000, random_state=SEED
+        ),
         "scale": True,
         "parameters": {
-            "model__C": [0.1, 1, 10],
+            "model__C": [0.001, 0.01, 0.1, 1, 10],
             "model__class_weight": [None, "balanced"]
         }
     },
     "Random Forest": {
-        "model": RandomForestClassifier(n_estimators=100, random_state=SEED),
+        "model": RandomForestClassifier(
+            n_estimators=100, random_state=SEED
+        ),
         "scale": False,
         "parameters": {
             "model__n_estimators": [100, 200],
-            "model__max_depth": [None, 10],
-            "model__min_samples_leaf": [1, 5]
+            "model__max_depth": [None, 5, 10, 20],
+            "model__min_samples_leaf": [1, 5, 10],
+            "model__class_weight": [None, "balanced"]
         }
     }
 }
@@ -100,21 +108,37 @@ for name, settings in experiments.items():
         ("model", settings["model"])
     ])
 
-    # Baseline model
-    fitted_models[f"{name} - Baseline"] = pipeline.fit(X_train, y_train)
+    # Setting 1 - Baseline cross-validation
+    baseline_scores = cross_val_score(
+        pipeline, X_train, y_train,
+        scoring="f1", cv=cv, n_jobs=-1
+    )
 
-    # Hyperparameter tuning
+    # Train baseline model
+    fitted_models[f"{name} - Baseline"] = pipeline.fit(
+        X_train, y_train
+    )
+
+    # Setting 2 - Hyperparameter tuning
     search = GridSearchCV(
         pipeline, settings["parameters"],
-        scoring="f1", cv=cv, n_jobs=-1, error_score="raise"
+        scoring="f1", cv=cv, n_jobs=-1,
+        error_score="raise"
     )
+
     search.fit(X_train, y_train)
 
     fitted_models[f"{name} - Tuned"] = search.best_estimator_
 
+    # Record cross-validation results
     tuning_rows.append({
         "Model": name,
+        "Baseline CV F1": baseline_scores.mean(),
+        "Baseline CV SD": baseline_scores.std(),
         "Best CV F1": search.best_score_,
+        "Best CV SD": search.cv_results_[
+            "std_test_score"
+        ][search.best_index_],
         "Best parameters": str(search.best_params_)
     })
 
