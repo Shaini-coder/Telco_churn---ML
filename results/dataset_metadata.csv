@@ -18,5 +18,5 @@ Contract,object,0,0.0,3
 PaperlessBilling,object,0,0.0,2
 PaymentMethod,object,0,0.0,4
 MonthlyCharges,float64,0,0.0,1585
-TotalCharges,float64,11,0.1561834445548772,6530
+TotalCharges,float64,0,0.0,6531
 Churn,object,0,0.0,2

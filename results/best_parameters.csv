@@ -1,4 +1,4 @@
-Model,Best CV F1,Best parameters
-KNN,0.6003412214753355,"{'model__n_neighbors': 25, 'model__weights': 'uniform'}"
-Logistic Regression,0.628940360717591,"{'model__C': 0.1, 'model__class_weight': 'balanced'}"
-Random Forest,0.5801724770456507,"{'model__max_depth': 10, 'model__min_samples_leaf': 5, 'model__n_estimators': 200}"
+Model,Baseline CV F1,Baseline CV SD,Best CV F1,Best CV SD,Best parameters
+KNN,0.54655291134536,0.013210414873630493,0.6038230266806159,0.02277857336910772,"{'model__n_neighbors': 51, 'model__p': 1, 'model__weights': 'uniform'}"
+Logistic Regression,0.5924124081667455,0.029782414028798505,0.6287682721581708,0.021289480421653184,"{'model__C': 0.1, 'model__class_weight': 'balanced'}"
+Random Forest,0.5452364510277243,0.014969507960513192,0.6350758974926854,0.01713659697379508,"{'model__class_weight': 'balanced', 'model__max_depth': 10, 'model__min_samples_leaf': 5, 'model__n_estimators': 100}"
